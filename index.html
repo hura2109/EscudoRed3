@@ -313,5 +313,35 @@
     </table>
   </div>
 </section>
+  <!-- CONTADOR AUTOMÁTICO DE DESCARGAS - ESCUDORED 3 -->
+<script>
+  (function () {
+    const SUPABASE_URL = "https://ffrptdibiqbtcixsinpu.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_5ksQpyuxXxqHcXIdMs-S_A_eoHl1xwG";
+
+    function contarDescarga() {
+      fetch(SUPABASE_URL + "/rest/v1/rpc/registrar_descarga_web", {
+        method: "POST",
+        headers: {
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+          "Content-Type": "application/json"
+        },
+        keepalive: true
+      }).catch(function (err) {
+        console.warn("No se pudo registrar la descarga:", err);
+      });
+    }
+
+    document.addEventListener("click", function (e) {
+      const link = e.target.closest("a");
+      if (!link) return;
+      const href = (link.getAttribute("href") || "").toLowerCase();
+      if (href.includes(".apk") || href.includes("escudored3-release")) {
+        contarDescarga();
+      }
+    });
+  })();
+</script>
 </body>
 </html>

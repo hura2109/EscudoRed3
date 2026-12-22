@@ -14,25 +14,40 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
-          curl -s https://openphish.com/feed.txt | head -n 50 > feed.txt
+          set -euo pipefail
+          curl -fsSL https://openphish.com/feed.txt | head -n 50 > feed.txt
           python3 - << 'EOF'
-          import os, json, urllib.request
+          import os, json, urllib.request, urllib.error
 
-          url = f"{os.environ['SUPABASE_URL']}/rest/v1/enlaces_feed"
-          key = os.environ['SUPABASE_KEY']
-          headers = {
-              "apikey": key,
-              "Authorization": f"Bearer {key}",
-              "Content-Type": "application/json",
-              "Prefer": "resolution=ignore-duplicates"
-          }
+          base_url = os.environ["SUPABASE_URL"].rstrip("/")
+          url = f"{base_url}/rest/v1/enlaces_feed"
+          key = os.environ["SUPABASE_KEY"].strip()
 
-          with open("feed.txt", "r") as f:
+          if not base_url or not key:
+              raise RuntimeError("Falta SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY en secrets")
+
+          with open("feed.txt", "r", encoding="utf-8") as f:
               urls = [line.strip() for line in f if line.strip().startswith("http")]
 
-          data = json.dumps([{"url": u, "fuente": "openphish"} for u in urls]).encode("utf-8")
-          req = urllib.request.Request(url, data=data, headers=headers, method="POST")
-          with urllib.request.urlopen(req) as resp:
-              print("Sincronizados:", len(urls), "Status:", resp.status)
+          if not urls:
+              raise RuntimeError("No se encontraron URLs en feed.txt")
+
+          headers = {
+              "apikey": key,
+              "Content-Type": "application/json",
+              "Prefer": "resolution=ignore-duplicates",
+          }
+          if not key.startswith("sb_secret_"):
+              headers["Authorization"] = f"Bearer {key}"
+
+          payload = json.dumps([{"url": u, "fuente": "openphish"} for u in urls]).encode("utf-8")
+          req = urllib.request.Request(url, data=payload, headers=headers, method="POST")
+          try:
+              with urllib.request.urlopen(req, timeout=30) as resp:
+                  print("Sincronizados:", len(urls), "Status:", resp.status)
+          except urllib.error.HTTPError as e:
+              body = e.read().decode("utf-8", errors="replace")
+              print(f"HTTP {e.code}: {body}")
+              raise
           EOF
           

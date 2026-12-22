@@ -160,7 +160,7 @@
 
       <!-- ENLACE AUTOMÁTICO A LA ÚLTIMA VERSIÓN EN GITHUB RELEASES -->
       <a class="btn btn-primary" href="https://github.com/hura2109/EscudoRed3/raw/main/EscudoRed3-release-signed.apk">
-  Descargar Última Versión (3.05 MB)
+        Descargar Última Versión (3.05 MB)
       </a>
       <a class="btn btn-whatsapp" href="https://wa.me/584120306577?text=Hola%2C%20necesito%20informaci%C3%B3n%20o%20soporte%20sobre%20EscudoRed%203">
         Soporte y Ayuda por WhatsApp
@@ -214,7 +214,7 @@
       </li>
       <li class="feature-item">
         <strong>Base comunitaria anti-estafas</strong>
-        <span>Consulta y reporta números telefónicos y enlaces fraudulentos respaldados en una base de datos protegida en Supabase.</span>
+        <span>Consulta y reporta frases, números y enlaces fraudulentos respaldados en Supabase (patrones_frases, reportes_frases y enlaces_feed).</span>
       </li>
       <li class="feature-item">
         <strong>Blindaje anti-clonación y actualizaciones</strong>
@@ -251,7 +251,6 @@
       Protección inteligente contra estafas, phishing y secuestro de cuentas en WhatsApp, Telegram y SMS.
     </p>
 
-    <!-- Ventajas en tarjetas -->
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 36px;">
       <div style="background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 18px;">
         <h3 style="margin: 0 0 8px; color: #22c55e;">🛡️ Escudo en Vivo</h3>
@@ -267,7 +266,6 @@
       </div>
     </div>
 
-    <!-- Comparativa de Planes -->
     <h2 style="text-align: center; font-size: 1.6rem; margin-bottom: 18px; color: #f8fafc;">
       Diferencias entre Planes
     </h2>
@@ -317,25 +315,50 @@
     </div>
   </section>
 
-  <!-- CONTADOR AUTOMÁTICO DE DESCARGAS - ESCUDORED 3 -->
+  <!-- CONTADOR DE DESCARGAS + RPC DE ANÁLISIS Y REPORTE - ESCUDORED 3 -->
   <script>
     (function () {
       const SUPABASE_URL = "https://ffrptdibiqbtcixsinpu.supabase.co";
       const SUPABASE_ANON_KEY = "sb_publishable_5ksQpyuxXxqHcXIdMs-S_A_eoHl1xwG";
 
+      const headersBase = {
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+        "Content-Type": "application/json"
+      };
+
       function contarDescarga() {
         fetch(SUPABASE_URL + "/rest/v1/rpc/registrar_descarga_web", {
           method: "POST",
-          headers: {
-            "apikey": SUPABASE_ANON_KEY,
-            "Authorization": "Bearer " + SUPABASE_ANON_KEY,
-            "Content-Type": "application/json"
-          },
+          headers: headersBase,
           keepalive: true
         }).catch(function (err) {
           console.warn("No se pudo registrar la descarga:", err);
         });
       }
+
+      window.analizarEnEscudoRed = async function (texto) {
+        const res = await fetch(SUPABASE_URL + "/rest/v1/rpc/analizar_texto_escudored", {
+          method: "POST",
+          headers: headersBase,
+          body: JSON.stringify({ p_texto: texto })
+        });
+        if (!res.ok) throw new Error("RPC analizar error " + res.status);
+        return await res.json();
+      };
+
+      window.reportarFraseEscudoRed = async function (frase, origen) {
+        const res = await fetch(SUPABASE_URL + "/rest/v1/rpc/registrar_reporte_frase", {
+          method: "POST",
+          headers: headersBase,
+          body: JSON.stringify({
+            p_frase: frase,
+            p_origen: origen || "escudored3_web"
+          })
+        });
+        if (!res.ok) throw new Error("RPC reportar error " + res.status);
+        return await res.json();
+      };
 
       document.addEventListener("click", function (e) {
         const link = e.target.closest("a");

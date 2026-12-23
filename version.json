@@ -1,6 +1,6 @@
 {
   "versionCode": 4,
   "versionName": "1.3",
-  "apkUrl": "https://github.com/hura2109/EscudoRed3/releases/latest/download/EscudoRed3.apk",
+  "apkUrl": "https://raw.githubusercontent.com/hura2109/EscudoRed3/main/EscudoRed3-release-signed.apk",
   "notas": "Versión 1.3: mejoras en reportes, estabilidad en Supabase y compatibilidad Android."
 }

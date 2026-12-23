@@ -1,5 +1,5 @@
 {
-  "version": "2026.12",
+  "version": "2026.12.2",
   "whitelist": [
     "hura2109.github.io",
     "bancodevenezuela.com",
@@ -41,7 +41,17 @@
     ".rest",
     ".icu",
     ".zip",
-    ".mov"
+    ".mov",
+    ".workers.dev",
+    ".pages.dev",
+    ".trycloudflare.com",
+    ".ngrok-free.app",
+    ".vercel.app",
+    ".netlify.app",
+    ".web.app",
+    ".firebaseapp.com",
+    ".onrender.com",
+    ".glitch.me"
   ],
   "target_brands": [
     "bdv",
